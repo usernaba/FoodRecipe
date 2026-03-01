@@ -12,8 +12,24 @@ export default function RecipesFormScreen({ route, navigation }) {
   );
 
   const saverecipe = async () => {
- 
-  };
+  try {
+    const newrecipe = { title, image, description };
+    const existingData = await AsyncStorage.getItem("customrecipes");
+    let recipesArray = existingData ? JSON.parse(existingData) : [];
+
+    if (recipeToEdit) {
+      recipesArray[recipeIndex] = newrecipe;
+      if (onrecipeEdited) onrecipeEdited();
+    } else {
+      recipesArray.push(newrecipe);
+    }
+
+    await AsyncStorage.setItem("customrecipes", JSON.stringify(recipesArray));
+    navigation.goBack();
+  } catch (error) {
+    console.log("Error saving recipe:", error);
+  }
+};
 
   return (
     <View style={styles.container}>

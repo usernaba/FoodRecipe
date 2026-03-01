@@ -22,25 +22,31 @@ import {
   
     useEffect(() => {
       const fetchrecipes = async () => {
-        
-        };
+        try {
+          const data = await AsyncStorage.getItem("customrecipes");
+          if (data) setrecipes(JSON.parse(data));
+          setLoading(false);
+        } catch (e) { console.log(e); }
+      };
   
       fetchrecipes();
     }, []);
   
-    const handleAddrecipe = () => {
-
-    };
+    const handleAddrecipe = () => navigation.navigate("RecipesFormScreen");
   
-    const handlerecipeClick = (recipe) => {
+    const handlerecipeClick = (recipe) => navigation.navigate("CustomRecipesScreen", { recipe });
 
-    };
     const deleterecipe = async (index) => {
-    
+      try {
+        let updated = [...recipes];
+        updated.splice(index, 1);
+        await AsyncStorage.setItem("customrecipes", JSON.stringify(updated));
+        setrecipes(updated);
+      } catch (e) { console.log(e); }
     };
   
     const editrecipe = (recipe, index) => {
-
+      navigation.navigate("RecipesFormScreen", { recipeToEdit: recipe, recipeIndex: index });
     };
   
     return (
@@ -64,18 +70,22 @@ import {
               recipes.map((recipe, index) => (
                 <View key={index} style={styles.recipeCard} testID="recipeCard">
                   <TouchableOpacity testID="handlerecipeBtn" onPress={() => handlerecipeClick(recipe)}>
-                  
-                    <Text style={styles.recipeTitle}>{recipe.title}</Text>
-                    <Text style={styles.recipeDescription} testID="recipeDescp">
-                  
-                    </Text>
-                  </TouchableOpacity>
+                  {recipe.image && <Image source={{ uri: recipe.image }} style={styles.recipeImage} />}
+                  <Text style={styles.recipeTitle}>{recipe.title}</Text>
+                  <Text style={styles.recipeDescription} testID="recipeDescp">
+                    {recipe.description.slice(0, 50)}...
+                  </Text>
+                </TouchableOpacity>
   
                   {/* Edit and Delete Buttons */}
                   <View style={styles.actionButtonsContainer} testID="editDeleteButtons">
-                    
-                
-                  </View>
+                  <TouchableOpacity onPress={() => editrecipe(recipe, index)} style={styles.editButton}>
+                    <Text style={styles.editButtonText}>Edit</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => deleterecipe(index)} style={styles.deleteButton}>
+                    <Text style={styles.deleteButtonText}>Delete</Text>
+                  </TouchableOpacity>
+                </View>
                 </View>
               ))
             )}
